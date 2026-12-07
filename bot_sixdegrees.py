@@ -34,7 +34,9 @@ Webhook:
 
 import json
 import os
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Optional
 
 import discord
@@ -459,4 +461,34 @@ async def on_ready():
     print(f"Bot online como {bot.user}")
 
 
+def iniciar_keep_alive():
+    """Servidorzinho HTTP só pra hospedagem grátis (ex.: Render) não desligar o bot.
+
+    Responde 200 em qualquer rota. Só inicia se a variável PORT existir
+    (o Render define ela sozinho). Serve pra um monitor gratuito como o
+    UptimeRobot pingar o bot a cada 5 min e manter ele acordado.
+    """
+    porta = os.getenv("PORT")
+    if not porta:
+        return
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"SixDegrees online")
+
+        def log_message(self, *args):
+            pass
+
+    try:
+        servidor = HTTPServer(("0.0.0.0", int(porta)), Handler)
+        threading.Thread(target=servidor.serve_forever, daemon=True).start()
+        print(f"Keep-alive na porta {porta}")
+    except Exception as e:
+        print(f"Keep-alive não iniciou: {e}")
+
+
+iniciar_keep_alive()
 bot.run(TOKEN)
