@@ -282,10 +282,14 @@ class PostView(discord.ui.View):
 
         self.atualizar_rotulos()
 
+        # custom_id FIXO (sem o id do post): assim um único view genérico,
+        # registrado no on_ready, consegue atender QUALQUER post, mesmo
+        # depois que o bot reinicia e o dados.json some no Render grátis.
+        # O id do post é descoberto na hora pelo interaction.message.id.
         self.btn_curtir = discord.ui.Button(
             emoji=parse_emoji(config.get("emoji_curtir"), "👍"),
             label=self.rotulo_curtir, style=discord.ButtonStyle.secondary,
-            custom_id=f"like:{self.post_id}",
+            custom_id="like",
         )
         self.btn_curtir.callback = self.curtir
         self.add_item(self.btn_curtir)
@@ -293,7 +297,7 @@ class PostView(discord.ui.View):
         self.btn_descurtir = discord.ui.Button(
             emoji=parse_emoji(config.get("emoji_descurtir"), "👎"),
             label=self.rotulo_descurtir, style=discord.ButtonStyle.secondary,
-            custom_id=f"dislike:{self.post_id}",
+            custom_id="dislike",
         )
         self.btn_descurtir.callback = self.descurtir
         self.add_item(self.btn_descurtir)
@@ -301,7 +305,7 @@ class PostView(discord.ui.View):
         self.btn_compartilhar = discord.ui.Button(
             emoji=parse_emoji(config.get("emoji_compartilhar"), "🔗"),
             label=self.rotulo_compartilhar, style=discord.ButtonStyle.secondary,
-            custom_id=f"share:{self.post_id}",
+            custom_id="share",
         )
         self.btn_compartilhar.callback = self.compartilhar
         self.add_item(self.btn_compartilhar)
@@ -309,14 +313,14 @@ class PostView(discord.ui.View):
         self.btn_comentar = discord.ui.Button(
             emoji=parse_emoji(config.get("emoji_comentar"), "💬"),
             label=self.rotulo_comentar, style=discord.ButtonStyle.secondary,
-            custom_id=f"comment:{self.post_id}",
+            custom_id="comment",
         )
         self.btn_comentar.callback = self.comentar
         self.add_item(self.btn_comentar)
 
         self.btn_ver = discord.ui.Button(
             emoji="👀", label="Ver", style=discord.ButtonStyle.secondary,
-            custom_id=f"view:{self.post_id}",
+            custom_id="view",
         )
         self.btn_ver.callback = self.ver_interacoes
         self.add_item(self.btn_ver)
@@ -325,7 +329,8 @@ class PostView(discord.ui.View):
         post = pegar_post(carregar(), self.post_id)
         self.rotulo_curtir = str(len(post.get("curtidas", [])))
         self.rotulo_descurtir = str(len(post.get("descurtidas", [])))
-        self.rotulo_compartilhar = f"Compartilhar {len(post.get('compartilhamentos', []))}"
+        # Compartilhar: só o emoji + o número, sem a palavra "Compartilhar".
+        self.rotulo_compartilhar = str(len(post.get("compartilhamentos", [])))
         self.rotulo_comentar = str(len(post.get("comentarios", [])))
         if hasattr(self, "btn_curtir"):
             self.btn_curtir.label = self.rotulo_curtir
@@ -334,6 +339,8 @@ class PostView(discord.ui.View):
             self.btn_comentar.label = self.rotulo_comentar
 
     async def _alternar_voto(self, interaction: discord.Interaction, campo: str, outro: str):
+        if interaction.message is not None:
+            self.post_id = str(interaction.message.id)
         dados = carregar()
         post = pegar_post(dados, self.post_id)
         registrar_nome(post, interaction.user,
@@ -359,6 +366,8 @@ class PostView(discord.ui.View):
 
     async def compartilhar(self, interaction: discord.Interaction):
         # Compartilhar SÓ conta o clique. Não abre DM, não manda link.
+        if interaction.message is not None:
+            self.post_id = str(interaction.message.id)
         dados = carregar()
         post = pegar_post(dados, self.post_id)
         registrar_nome(post, interaction.user,
@@ -380,9 +389,12 @@ class PostView(discord.ui.View):
             pass
 
     async def comentar(self, interaction: discord.Interaction):
-        await interaction.response.send_modal(CommentModal(self.post_id))
+        post_id = str(interaction.message.id) if interaction.message is not None else self.post_id
+        await interaction.response.send_modal(CommentModal(post_id))
 
     async def ver_interacoes(self, interaction: discord.Interaction):
+        if interaction.message is not None:
+            self.post_id = str(interaction.message.id)
         dados = carregar()
         post = pegar_post(dados, self.post_id)
         autor_id = post.get("autor_id")
@@ -396,6 +408,69 @@ class PostView(discord.ui.View):
         await interaction.response.send_message(embed=embed_interacoes(post), ephemeral=True)
 
 
+# ---------- Views genéricas (sobrevivem a reinício) ----------
+# Um único view com custom_id fixo, registrado no on_ready, atende todos
+# os posts. Sem isso, depois de um restart no Render o dados.json some
+# e o bot não sabe mais quais posts existem — os botões morrem.
+
+class GenericPostView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        for emoji, label, cid, cb in [
+            ("👍", "0", "like", self.curtir),
+            ("👎", "0", "dislike", self.descurtir),
+            ("🔗", "0", "share", self.compartilhar),
+            ("💬", "0", "comment", self.comentar),
+            ("👀", "Ver", "view", self.ver),
+        ]:
+            btn = discord.ui.Button(emoji=emoji, label=label, style=discord.ButtonStyle.secondary, custom_id=cid)
+            btn.callback = cb
+            self.add_item(btn)
+
+    def _view_do_post(self, interaction):
+        post_id = str(interaction.message.id) if interaction.message else "0"
+        return PostView(post_id, interaction.guild_id)
+
+    async def curtir(self, interaction: discord.Interaction):
+        await self._view_do_post(interaction)._alternar_voto(interaction, "curtidas", "descurtidas")
+
+    async def descurtir(self, interaction: discord.Interaction):
+        await self._view_do_post(interaction)._alternar_voto(interaction, "descurtidas", "curtidas")
+
+    async def compartilhar(self, interaction: discord.Interaction):
+        await self._view_do_post(interaction).compartilhar(interaction)
+
+    async def comentar(self, interaction: discord.Interaction):
+        await self._view_do_post(interaction).comentar(interaction)
+
+    async def ver(self, interaction: discord.Interaction):
+        await self._view_do_post(interaction).ver_interacoes(interaction)
+
+
+class GenericResponderView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=None)
+        btn = discord.ui.Button(emoji="💬", label="Responder",
+                                style=discord.ButtonStyle.secondary, custom_id="reply")
+        btn.callback = self.responder
+        self.add_item(btn)
+
+    async def responder(self, interaction: discord.Interaction):
+        # O id do post vai no rodapé do embed do comentário, para
+        # sobreviver a reinício mesmo sem o dados.json.
+        post_id = None
+        try:
+            footer = interaction.message.embeds[0].footer.text or ""
+            if footer.startswith("post:"):
+                post_id = footer.split(":", 1)[1].strip()
+        except Exception:
+            post_id = None
+        if not post_id and interaction.message.reference is not None:
+            post_id = str(interaction.message.reference.message_id)
+        reply_to = str(interaction.message.id) if interaction.message else None
+        await interaction.response.send_modal(CommentModal(post_id or "0", reply_to_id=reply_to))
+
+
 class ResponderView(discord.ui.View):
     """Botão Responder em cada comentário, para comentar o comentário."""
     def __init__(self, post_id, comment_msg_id):
@@ -404,7 +479,7 @@ class ResponderView(discord.ui.View):
         self.comment_msg_id = str(comment_msg_id)
         btn = discord.ui.Button(
             emoji="💬", label="Responder", style=discord.ButtonStyle.secondary,
-            custom_id=f"reply:{self.post_id}:{self.comment_msg_id}",
+            custom_id="reply",
         )
         btn.callback = self.responder
         self.add_item(btn)
@@ -426,58 +501,99 @@ class CommentModal(discord.ui.Modal, title="Comentar"):
         self.reply_to_id = str(reply_to_id) if reply_to_id else None
 
     async def on_submit(self, interaction: discord.Interaction):
+        # Tudo dentro de try/except: antes, qualquer erro aqui fazia o
+        # modal sumir sem deixar nada — nem o comentário, nem um aviso.
+        # Agora o erro aparece nos Logs do Render E para você.
         await interaction.response.defer(ephemeral=True)
-        dados = carregar()
-        conta = pegar_conta(dados, interaction.guild_id, interaction.user.id)
-        autor = titulo_conta(conta) if conta else interaction.user.display_name
-        cor = conta["cor"] if conta else COR_PADRAO
-        foto = foto_da_conta(conta, interaction.user) if conta else interaction.user.display_avatar.url
-
-        # Alvo da resposta: o comentário que está sendo respondido,
-        # ou o post original quando é um comentário novo.
-        alvo_id = self.reply_to_id or self.post_id
         try:
-            msg_alvo = await interaction.channel.fetch_message(int(alvo_id))
-        except Exception:
+            dados = carregar()
+            conta = pegar_conta(dados, interaction.guild_id, interaction.user.id)
+            autor = titulo_conta(conta) if conta else interaction.user.display_name
+            cor = conta["cor"] if conta else COR_PADRAO
+            foto = foto_da_conta(conta, interaction.user) if conta else interaction.user.display_avatar.url
+
+            # Canal de forma robusta: interaction.channel pode vir vazio
+            # no envio de um modal. Usa o canal salvo no post como plano B.
+            post_dados = pegar_post(dados, self.post_id)
+            canal = interaction.channel
+            if canal is None and post_dados.get("canal_id") and interaction.guild:
+                canal = interaction.guild.get_channel(int(post_dados["canal_id"]))
+            if canal is None and post_dados.get("canal_id"):
+                try:
+                    canal = await bot.fetch_channel(int(post_dados["canal_id"]))
+                except Exception:
+                    canal = None
+            if canal is None:
+                raise RuntimeError("Não consegui achar o canal do post.")
+
+            alvo_id = self.reply_to_id or self.post_id
             msg_alvo = None
-
-        embed = discord.Embed(description=self.texto.value, color=cor)
-        embed.set_author(name=autor, icon_url=foto)
-        if self.reply_to_id:
-            embed.title = "💬 Resposta a um comentário"
-
-        msg_comentario = None
-        try:
-            if msg_alvo is not None:
-                msg_comentario = await msg_alvo.reply(embed=embed)
-            else:
-                msg_comentario = await interaction.channel.send(embed=embed)
-        except Exception:
-            msg_comentario = await interaction.channel.send(embed=embed)
-
-        # Salva o comentário e dá a ele o botão Responder.
-        dados = carregar()
-        post = pegar_post(dados, self.post_id)
-        post.setdefault("comentarios", []).append({
-            "autor": autor, "texto": self.texto.value,
-            "em": int(time.time()),
-            "msg_id": str(msg_comentario.id) if msg_comentario else None,
-            "resposta_a": self.reply_to_id,
-        })
-        salvar(dados)
-        if msg_comentario is not None:
             try:
-                await msg_comentario.edit(view=ResponderView(self.post_id, msg_comentario.id))
+                msg_alvo = await canal.fetch_message(int(alvo_id))
+            except Exception as e:
+                print(f"[comentario] não achei a mensagem alvo {alvo_id}: {e}")
+                msg_alvo = None
+
+            embed = discord.Embed(description=self.texto.value, color=cor)
+            embed.set_author(name=autor, icon_url=foto)
+            embed.set_footer(text=f"post:{self.post_id}")
+            if self.reply_to_id:
+                embed.title = "💬 Resposta a um comentário"
+
+            # Envia o comentário. Primeiro tenta como resposta anexada
+            # ao post/comentário. Se responder falhar (é o que acontecia
+            # com mensagem de webhook), envia como mensagem normal no
+            # canal — o importante é o comentário APARECER.
+            msg_comentario = None
+            erro_envio = None
+            try:
+                if msg_alvo is not None:
+                    msg_comentario = await canal.send(embed=embed, reference=msg_alvo)
+                else:
+                    msg_comentario = await canal.send(embed=embed)
+            except Exception as e:
+                erro_envio = e
+                print(f"[comentario] reply falhou: {e!r}")
+                try:
+                    msg_comentario = await canal.send(embed=embed)
+                except Exception as e2:
+                    print(f"[comentario] send normal também falhou: {e2!r}")
+                    raise
+
+            # Salva o comentário e dá a ele o botão Responder.
+            dados = carregar()
+            post = pegar_post(dados, self.post_id)
+            post.setdefault("comentarios", []).append({
+                "autor": autor, "texto": self.texto.value,
+                "em": int(time.time()),
+                "msg_id": str(msg_comentario.id) if msg_comentario else None,
+                "resposta_a": self.reply_to_id,
+            })
+            salvar(dados)
+            if msg_comentario is not None:
+                try:
+                    await msg_comentario.edit(view=ResponderView(self.post_id, msg_comentario.id))
+                except Exception as e:
+                    print(f"[comentario] não consegui colocar o botão Responder: {e!r}")
+
+            # Atualiza o contador de comentários no post original.
+            try:
+                msg_original = await canal.fetch_message(int(self.post_id))
+                await msg_original.edit(view=PostView(self.post_id, interaction.guild_id))
+            except Exception as e:
+                print(f"[comentario] não consegui atualizar o contador: {e!r}")
+
+            await interaction.followup.send("Comentário publicado! ✅", ephemeral=True)
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            print(f"[comentario] ERRO: {e!r}")
+            try:
+                await interaction.followup.send(
+                    f"Não consegui publicar o comentário: {e}", ephemeral=True
+                )
             except Exception:
                 pass
-
-        # Atualiza o contador de comentários no post original.
-        try:
-            msg_original = await interaction.channel.fetch_message(int(self.post_id))
-            await msg_original.edit(view=PostView(self.post_id, interaction.guild_id))
-        except Exception:
-            pass
-        await interaction.followup.send("Comentário publicado! ✅", ephemeral=True)
 
 
 # ---------- Janela para escrever o post ----------
@@ -835,19 +951,24 @@ async def post(
 
 @bot.event
 async def on_ready():
+    # Views genéricas com custom_id fixo: atendem qualquer post/comentário,
+    # mesmo depois de reinício, mesmo que o dados.json tenha sumido.
+    # (Os views antigos, com custom_id por post, morriam no restart.)
+    try:
+        bot.add_view(GenericPostView())
+    except Exception:
+        pass
+    try:
+        bot.add_view(GenericResponderView())
+    except Exception:
+        pass
+    # Compatibilidade: re-registra também os posts salvos, se houver.
     dados = carregar()
     for post_id, post in list(dados.get("posts", {}).items()):
         try:
             bot.add_view(PostView(post_id, post.get("guild_id")))
         except Exception:
             pass
-    for pid, post in list(dados.get("posts", {}).items()):
-        for c in post.get("comentarios", []) or []:
-            if c.get("msg_id"):
-                try:
-                    bot.add_view(ResponderView(pid, c["msg_id"]))
-                except Exception:
-                    pass
     await tree.sync()
     print(f"Bot online como {bot.user}")
 
