@@ -12,6 +12,15 @@
         "foto": "https://cdn.discordapp.com/ephemeral-attachments/1579537216840147116/1580552071352942726/IMG_2788.jpg?ex=6b1be353&is=6b1a91d3&hm=93f924dc407c180dcccc5fb97f5261170ed95d9479cec9c091c6b41587bd4f51&",
         "posts": 1,
         "criada_em": 1796903379
+      },
+      "433301690318454814": {
+        "nome": "Phillip Mountbatten",
+        "usuario": "phillipprince",
+        "cor": 2829617,
+        "bio": "",
+        "foto": "https://cdn.discordapp.com/ephemeral-attachments/1579537216840147116/1580623057125515426/87a70cab3c8b4ba47145fabc77944c21.jpg?ex=6b1c256f&is=6b1ad3ef&hm=85bf461a0f4ea0c530c1f18d78057bdeb6b281b29614fe23420804e7debe5064&",
+        "posts": 0,
+        "criada_em": 1796920304
       }
     }
   },
@@ -34,5 +43,10 @@
       "thread_id": null
     }
   },
-  "configs": {}
+  "configs": {
+    "1321683940154675242": {
+      "emoji_curtir": "<:Favr:1533688924768178296>",
+      "emoji_descurtir": "<:Cont:1533689455855009842>"
+    }
+  }
 }
