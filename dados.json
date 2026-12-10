@@ -104,6 +104,17 @@
       "guild_id": null,
       "canal_id": null,
       "thread_id": null
+    },
+    "1580657195937173555": {
+      "curtidas": [],
+      "descurtidas": [],
+      "compartilhamentos": [],
+      "comentarios": [],
+      "nomes": {},
+      "autor_id": "1489843143569313895",
+      "guild_id": "1321683940154675242",
+      "canal_id": "1578493231316996116",
+      "thread_id": null
     }
   },
   "configs": {
