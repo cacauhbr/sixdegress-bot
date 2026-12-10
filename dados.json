@@ -28,7 +28,7 @@
         "cor": 2829617,
         "bio": "",
         "foto": "",
-        "posts": 0,
+        "posts": 1,
         "criada_em": 1796921453
       }
     }
@@ -49,6 +49,32 @@
       "autor_id": "1386777216796590150",
       "guild_id": "1321683940154675242",
       "canal_id": "1578493231316996116",
+      "thread_id": null
+    },
+    "1580628195244249240": {
+      "curtidas": [],
+      "descurtidas": [],
+      "compartilhamentos": [],
+      "comentarios": [],
+      "nomes": {},
+      "autor_id": "1274918603707256882",
+      "guild_id": "1321683940154675242",
+      "canal_id": "1578493231316996116",
+      "thread_id": null
+    },
+    "1580311633366876224": {
+      "curtidas": [
+        "1274918603707256882"
+      ],
+      "descurtidas": [],
+      "compartilhamentos": [],
+      "comentarios": [],
+      "nomes": {
+        "1274918603707256882": "Rishi Sunak — @TheRishisunal"
+      },
+      "autor_id": null,
+      "guild_id": null,
+      "canal_id": null,
       "thread_id": null
     }
   },
