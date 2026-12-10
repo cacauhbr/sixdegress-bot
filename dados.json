@@ -1,6 +1,20 @@
 {
-  "canais": {},
-  "contas": {},
+  "canais": {
+    "1321683940154675242": 1578493231316996116
+  },
+  "contas": {
+    "1321683940154675242": {
+      "1386777216796590150": {
+        "nome": "Her Grace, Amelia",
+        "usuario": "ameliarussell",
+        "cor": 16711680,
+        "bio": "Her Grace, Amelia Russel. The Duchess of Bedford",
+        "foto": "https://cdn.discordapp.com/ephemeral-attachments/1579537216840147116/1580552071352942726/IMG_2788.jpg?ex=6b1be353&is=6b1a91d3&hm=93f924dc407c180dcccc5fb97f5261170ed95d9479cec9c091c6b41587bd4f51&",
+        "posts": 0,
+        "criada_em": 1796903379
+      }
+    }
+  },
   "posts": {},
   "configs": {}
 }
