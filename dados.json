@@ -55,8 +55,17 @@
         "cor": 16212835,
         "bio": "",
         "foto": "",
-        "posts": 0,
+        "posts": 1,
         "criada_em": 1796939313
+      },
+      "742824945922474075": {
+        "nome": "Andrew Murrison",
+        "usuario": "andrewmurrison",
+        "cor": 2829617,
+        "bio": "",
+        "foto": "",
+        "posts": 0,
+        "criada_em": 1796940172
       }
     }
   },
@@ -134,11 +143,27 @@
       "thread_id": null
     },
     "1580704275951001731": {
-      "curtidas": [],
+      "curtidas": [
+        "1432532900410298428",
+        "1386777216796590150",
+        "776568654308442112"
+      ],
       "descurtidas": [],
       "compartilhamentos": [],
-      "comentarios": [],
-      "nomes": {},
+      "comentarios": [
+        {
+          "autor": "Lauren Boebert — @boebertforlondon",
+          "texto": "linda arrasa",
+          "em": 1796939741,
+          "msg_id": "1580704587558551734",
+          "resposta_a": null
+        }
+      ],
+      "nomes": {
+        "1432532900410298428": "Lauren Boebert — @boebertforlondon",
+        "1386777216796590150": "Her Grace, Amelia — @ameliarussell",
+        "776568654308442112": "Peter Volkov ☭ (LAB/ENG)"
+      },
       "autor_id": "1432532900410298428",
       "guild_id": "1321683940154675242",
       "canal_id": "1578493231316996116",
