@@ -46,7 +46,7 @@
         "cor": 3564683,
         "bio": "God Save the Scotland! 🏴󠁧󠁢󠁳󠁣󠁴󠁿",
         "foto": "https://cdn.discordapp.com/ephemeral-attachments/1579537216840147116/1580656676011376721/IMG_0294.png?ex=6b1c44be&is=6b1af33e&hm=424c17b63b2fd082b4184f0d07709b85d111897a034e0084b31c4db850bf01f6&",
-        "posts": 0,
+        "posts": 1,
         "criada_em": 1796928319
       }
     }
@@ -106,11 +106,17 @@
       "thread_id": null
     },
     "1580657195937173555": {
-      "curtidas": [],
+      "curtidas": [
+        "1489843143569313895",
+        "733739517621698571"
+      ],
       "descurtidas": [],
       "compartilhamentos": [],
       "comentarios": [],
-      "nomes": {},
+      "nomes": {
+        "1489843143569313895": "Charlotte V. Cavendish — @theroyalcavendish",
+        "733739517621698571": "Tony Benn"
+      },
       "autor_id": "1489843143569313895",
       "guild_id": "1321683940154675242",
       "canal_id": "1578493231316996116",
