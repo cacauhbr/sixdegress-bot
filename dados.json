@@ -10,11 +10,27 @@
         "cor": 16711680,
         "bio": "Her Grace, Amelia Russel. The Duchess of Bedford",
         "foto": "https://cdn.discordapp.com/ephemeral-attachments/1579537216840147116/1580552071352942726/IMG_2788.jpg?ex=6b1be353&is=6b1a91d3&hm=93f924dc407c180dcccc5fb97f5261170ed95d9479cec9c091c6b41587bd4f51&",
-        "posts": 0,
+        "posts": 1,
         "criada_em": 1796903379
       }
     }
   },
-  "posts": {},
+  "posts": {
+    "1580552468557860885": {
+      "curtidas": [],
+      "descurtidas": [
+        "433301690318454814"
+      ],
+      "compartilhamentos": [],
+      "comentarios": [],
+      "nomes": {
+        "433301690318454814": "H.R.H. Philip, Duke of Edinburgh"
+      },
+      "autor_id": "1386777216796590150",
+      "guild_id": "1321683940154675242",
+      "canal_id": "1578493231316996116",
+      "thread_id": null
+    }
+  },
   "configs": {}
 }
