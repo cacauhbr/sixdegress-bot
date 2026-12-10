@@ -30,6 +30,15 @@
         "foto": "",
         "posts": 1,
         "criada_em": 1796921453
+      },
+      "1482302222837743729": {
+        "nome": "Jon Ossoff",
+        "usuario": "ossoff",
+        "cor": 14155808,
+        "bio": "Former Mayor of Cardiff 🐉 | SDP 🌹 | Founder, Insight Productions | Husband of @ClaireFoy",
+        "foto": "https://cdn.discordapp.com/ephemeral-attachments/1579537216840147116/1580636025934450788/Gemini_Generated_Image_mhk1armhk1armhk1.jpeg?ex=6b1c3183&is=6b1ae003&hm=bb33e1e2cdf5d0007c6c4a881ca269ec3b4f925e71a615ce88d7f0cfc97d2038&",
+        "posts": 0,
+        "criada_em": 1796923396
       }
     }
   },
@@ -55,7 +64,8 @@
       "curtidas": [
         "960568577453330582",
         "1212297923707146290",
-        "1299507948619567124"
+        "1299507948619567124",
+        "1393372291647279165"
       ],
       "descurtidas": [],
       "compartilhamentos": [],
@@ -63,7 +73,8 @@
       "nomes": {
         "960568577453330582": "Leia Behn (CON/ENG)",
         "1212297923707146290": "Edward Von Bafour (CON/WAL)",
-        "1299507948619567124": "John Major (CON/ENG)"
+        "1299507948619567124": "John Major (CON/ENG)",
+        "1393372291647279165": "Michael Heseltine (CON/SCT)"
       },
       "autor_id": "1274918603707256882",
       "guild_id": "1321683940154675242",
