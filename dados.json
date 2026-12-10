@@ -52,11 +52,17 @@
       "thread_id": null
     },
     "1580628195244249240": {
-      "curtidas": [],
+      "curtidas": [
+        "960568577453330582",
+        "1212297923707146290"
+      ],
       "descurtidas": [],
       "compartilhamentos": [],
       "comentarios": [],
-      "nomes": {},
+      "nomes": {
+        "960568577453330582": "Leia Behn (CON/ENG)",
+        "1212297923707146290": "Edward Von Bafour (CON/WAL)"
+      },
       "autor_id": "1274918603707256882",
       "guild_id": "1321683940154675242",
       "canal_id": "1578493231316996116",
